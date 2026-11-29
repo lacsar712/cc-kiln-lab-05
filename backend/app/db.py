@@ -78,6 +78,35 @@ CREATE TABLE IF NOT EXISTS 出窑检 (
   备注 TEXT NOT NULL DEFAULT '',
   FOREIGN KEY (入窑编号) REFERENCES 入窑批(编号)
 );
+-- 拓扑甲：硬度门槛一致闸快照表。差额边只许落此，拒回刷，禁并合格集。
+CREATE TABLE IF NOT EXISTS 硬度闸账 (
+  编号 TEXT PRIMARY KEY,
+  入窑编号 TEXT NOT NULL,
+  硬度 REAL NOT NULL,
+  门槛 REAL NOT NULL,
+  差额 REAL NOT NULL,
+  合格 INTEGER NOT NULL,
+  处置 TEXT NOT NULL,
+  检于 TEXT NOT NULL
+);
+-- 差额双贯验不得各留脏行：同一入窑批至多一条「拒」快照
+CREATE UNIQUE INDEX IF NOT EXISTS idx_硬度闸_拒行唯一
+  ON 硬度闸账(入窑编号) WHERE 处置 = '拒';
+-- 正式贯验同样以入窑编号唯一：双席抢写至多一条正式行
+CREATE UNIQUE INDEX IF NOT EXISTS idx_出窑检_入窑唯一
+  ON 出窑检(入窑编号);
+-- 拓扑乙：匣钵旁路账册的硬度差额轨，与正式出窑检零增分开
+CREATE TABLE IF NOT EXISTS 硬度差额影 (
+  编号 TEXT PRIMARY KEY,
+  入窑编号 TEXT NOT NULL,
+  硬度 REAL NOT NULL,
+  门槛 REAL NOT NULL,
+  差额 REAL NOT NULL,
+  轨 TEXT NOT NULL,
+  登记于 TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_差额影_入窑唯一
+  ON 硬度差额影(入窑编号);
 CREATE TABLE IF NOT EXISTS 窑规 (
   键 TEXT PRIMARY KEY,
   值 TEXT NOT NULL,

@@ -46,10 +46,26 @@ async function boot() {
     el("label", {}, ["备注", el("input", { id: "备注" })]),
   ]);
   const box = el("div");
+  const 影盒 = el("div");
   async function reload() {
-    const rows = await api("/api/旁路");
+    const [rows, 影] = await Promise.all([api("/api/旁路"), api("/api/硬度差额账")]);
     box.innerHTML="";
     box.append(table(["编号","入窑","原因","状态","入匣于"], rows.map((r)=>[r.编号,r.入窑编号,r.原因,chip(r.状态),r.入匣于])));
+    // 匣钵旁路账册第二轨：硬度差额影，与正式出窑检零增分开
+    影盒.innerHTML = "";
+    影盒.append(el("h2", { text: "硬度差额影（匣册第二轨，禁并合格集）" }));
+    if (!影.length) {
+      影盒.append(el("p", { className: "hint", text: "暂无欠硬差额影。" }));
+    } else {
+      影盒.append(table(
+        ["编号", "入窑", "硬度", "门槛", "差额", "轨", "登记于"],
+        影.map((r) => [
+          r.编号, r.入窑编号, String(r.硬度), String(r.门槛),
+          el("span", { className: "chip bad", text: String(r.差额) }),
+          r.轨, r.登记于,
+        ])
+      ));
+    }
   }
   app.innerHTML="";
   app.append(el("h2",{text:"裂窑旁路匣"}), form,
@@ -66,7 +82,7 @@ async function boot() {
         try{ await api("/api/夹具/色差旁路",{method:"POST",body:"{}"}); msg.className="okmsg"; msg.textContent="夹具旁路完成"; reload(); }
         catch(e){ msg.className="err"; msg.textContent=e.message; }
       }}),
-    ]), msg, box);
+    ]), msg, box, 影盒);
   await reload();
 }
 boot().catch((e)=>{document.getElementById("app").textContent=e.message;});

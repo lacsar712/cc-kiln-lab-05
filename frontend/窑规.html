@@ -37,9 +37,29 @@ async function boot() {
   const app = document.getElementById("app");
   const msg = el("p");
   const box = el("div");
+  const 旁注盒 = el("div");
   async function reload() {
     const rows = await api("/api/窑规");
     box.innerHTML="";
+    // 详情列表卡片：每条窑规一张卡，键/值/说明齐可见
+    const 卡片组 = el("section", { className: "grid" });
+    rows.forEach((r) => {
+      卡片组.append(el("div", { className: "card" }, [
+        el("h3", { text: r.键 }),
+        el("div", { className: "v", text: r.值 }),
+        el("p", { className: "hint", text: r.说明 || "" }),
+        el("button", { className: "btn", text: "改值", onclick: async () => {
+          const v = prompt("新值", r.值);
+          if (v == null) return;
+          try {
+            await api("/api/窑规", { method: "POST", body: JSON.stringify({ 键: r.键, 值: v }) });
+            msg.className = "okmsg"; msg.textContent = "已更新"; reload();
+          } catch (e) { msg.className = "err"; msg.textContent = e.message; }
+        }}),
+      ]));
+    });
+    box.append(卡片组);
+    box.append(el("h3", { text: "窑规明细表" }));
     box.append(table(["键","值","说明","操作"], rows.map((r)=>[
       r.键, r.值, r.说明,
       el("button",{className:"btn", text:"改值", onclick: async ()=>{
@@ -52,9 +72,35 @@ async function boot() {
       }})
     ])));
   }
+  async function reload旁注() {
+    // 旁注与贯验芯片同口径：读匣册差额影与等硬集
+    const [差额账, 等硬] = await Promise.all([
+      api("/api/硬度差额账"), api("/api/等硬贯验集"),
+    ]);
+    旁注盒.innerHTML = "";
+    旁注盒.append(el("h2", { text: "硬度不符旁注（与贯验芯片同口径）" }));
+    if (!差额账.length) {
+      旁注盒.append(el("p", { className: "hint", text: "当前无欠硬差额影。" }));
+    } else {
+      旁注盒.append(table(
+        ["编号", "入窑", "实测硬度", "门槛", "差额", "轨"],
+        差额账.map((r) => [
+          r.编号, r.入窑编号, String(r.硬度), String(r.门槛),
+          el("span", { className: "chip bad", text: String(r.差额) }), r.轨,
+        ])
+      ));
+    }
+    旁注盒.append(el("p", {
+      className: "hint",
+      text: `等硬贯验集 ${等硬.length} 条（仅正式合格行，差额边禁并）。`,
+    }));
+  }
   app.innerHTML="";
-  app.append(el("h2",{text:"窑规门槛"}), el("p",{className:"hint", text:"峰值、色差、硬度、窑位互斥、旁路禁贯验等开关。"}), msg, box);
+  app.append(el("h2",{text:"窑规门槛"}),
+    el("p",{className:"hint", text:"峰值、色差、硬度、窑位互斥、旁路禁贯验等开关。最低硬度改动后，贯验/预检/报表同口径生效。"}),
+    msg, box, 旁注盒);
   await reload();
+  await reload旁注();
 }
 boot().catch((e)=>{document.getElementById("app").textContent=e.message;});
 

@@ -1,9 +1,12 @@
-"""窑次日报与釉系汇总。"""
+"""窑次日报与釉系汇总。
+
+等硬贯验集只从正式出窑检读合格行；匣钵旁路账册的硬度差额影是独立轨，
+禁止并入口径、禁止粉饰成等硬绿。
+"""
 from __future__ import annotations
 
-from collections import defaultdict
-
 from app.db import 连接, 初始化库
+from app.services import 贯验 as 贯验服
 
 
 def 釉系汇总() -> list[dict]:
@@ -23,15 +26,22 @@ def 出窑合格率() -> dict:
     try:
         出 = conn.execute("SELECT COUNT(*) FROM 出窑检").fetchone()[0]
         旁 = conn.execute("SELECT COUNT(*) FROM 旁路匣").fetchone()[0]
+        影 = conn.execute("SELECT COUNT(*) FROM 硬度差额影").fetchone()[0]
         总 = 出 + 旁
         return {
             "出窑检": 出,
             "旁路": 旁,
+            "差额影": 影,
             "分母": 总,
             "合格率": (round(出 / 总, 4) if 总 else None),
         }
     finally:
         conn.close()
+
+
+def 等硬贯验集() -> list[dict]:
+    """等硬段读集：绑定贯验服同口径，差额边禁并。"""
+    return 贯验服.等硬贯验集()
 
 
 def 窑位热度() -> list[dict]:

@@ -295,6 +295,41 @@ def api_对拍(lid: str):
         return jsonify({"错误": str(e)}), 400
 
 
+@app.get("/api/硬度闸/<lid>")
+def api_硬度闸快照(lid: str):
+    err = _护()
+    if err:
+        return err
+    return jsonify(贯验服.硬度闸快照(lid))
+
+
+@app.get("/api/等硬贯验集")
+def api_等硬贯验集():
+    err = _护()
+    if err:
+        return err
+    return jsonify(报表服.等硬贯验集())
+
+
+@app.get("/api/硬度差额账")
+def api_硬度差额账():
+    err = _护()
+    if err:
+        return err
+    return jsonify(旁路服.硬度差额账())
+
+
+@app.post("/api/硬度差额影")
+def api_硬度差额影():
+    err = _护()
+    if err:
+        return err
+    try:
+        return jsonify(旁路服.登记硬度差额(request.get_json(silent=True) or {}))
+    except ValueError as exc:
+        return jsonify({"错误": str(exc)}), 400
+
+
 @app.get("/api/窑规")
 def api_窑规():
     err = _护()
@@ -343,6 +378,17 @@ def api_夹具峰值():
     if err:
         return err
     return jsonify(夹具服.造峰值不足())
+
+
+@app.post("/api/夹具/低硬度贯验")
+def api_夹具低硬度():
+    err = _护()
+    if err:
+        return err
+    try:
+        return jsonify(夹具服.造低硬度贯验())
+    except ValueError as exc:
+        return jsonify({"错误": str(exc)}), 400
 
 
 

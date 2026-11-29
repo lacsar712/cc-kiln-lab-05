@@ -1,15 +1,16 @@
-"""硬度/色差判定尺：贯验前预检。"""
+"""硬度/色差判定尺：贯验前预检。
+
+口径必须与贯验提交、报表等硬读集完全一致，统一走
+贯验服.硬度门槛()，禁止本模块另算一套。
+"""
 from __future__ import annotations
 
-from app.services import 工艺 as 工艺服
 from app.services import 窑规 as 窑规服
+from app.services import 贯验 as 贯验服
 
 
 def 预检(工艺编号: str, 硬度: float, 色差: float) -> dict:
-    工 = 工艺服.详情(工艺编号)
-    if not 工:
-        raise ValueError("工艺不存在")
-    硬度门槛 = max(float(工["最低硬度"]), 窑规服.浮值("最低硬度", 6.5))
+    硬度门槛 = 贯验服.硬度门槛(工艺编号)
     色差上限 = 窑规服.浮值("最高色差", 2.5)
     硬过 = 硬度 >= 硬度门槛
     色过 = 色差 <= 色差上限

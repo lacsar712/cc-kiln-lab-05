@@ -60,6 +60,11 @@ function table(headers, rows) {
   return t;
 }
 
+function ruleValue(rows, 键) {
+  const hit = rows.find((r) => r.键 === 键);
+  return hit ? hit.值 : "";
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const btn = document.getElementById("btnLogout");
   if (btn) {

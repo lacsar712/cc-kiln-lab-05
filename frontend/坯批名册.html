@@ -67,8 +67,16 @@ async function boot() {
       msg.className="okmsg"; msg.textContent="已建"; reload();
     } catch(e){ msg.className="err"; msg.textContent=e.message; }
   }});
+  const 硬具 = el("button", { className: "btn", text: "夹具·低硬度贯验（复现欠硬卡）", onclick: async () => {
+    try {
+      const r = await api("/api/夹具/低硬度贯验", { method: "POST", body: "{}" });
+      msg.className = "err";
+      msg.textContent = `已装低硬度卡：${r.入窑.编号}，贯验硬度 ${r.贯验.硬度} 低于门槛，请到贯验页验拒`;
+    } catch(e){ msg.className="err"; msg.textContent=e.message; }
+  }});
   app.innerHTML = "";
-  app.append(el("h2", { text: "坯批名册" }), form, btn, msg, box);
+  app.append(el("h2", { text: "坯批名册" }), form,
+    el("div", { className: "row" }, [btn, 硬具]), msg, box);
   await reload();
 }
 boot().catch((e) => { document.getElementById("app").textContent = e.message; });

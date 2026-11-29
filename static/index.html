@@ -35,8 +35,8 @@
 async function boot() {
   await ensureAuth();
   const app = document.getElementById("app");
-  const [水位, 近痕, 说明] = await Promise.all([
-    api("/api/水位"), api("/api/近痕"), api("/api/说明"),
+  const [水位, 近痕, 说明, 报表] = await Promise.all([
+    api("/api/水位"), api("/api/近痕"), api("/api/说明"), api("/api/报表"),
   ]);
   app.innerHTML = "";
   app.append(
@@ -47,6 +47,15 @@ async function boot() {
       el("div", { className: "card" }, [el("h3", { text: "已出窑检" }), el("div", { className: "v", text: String(水位.已出窑检) })]),
       el("div", { className: "card" }, [el("h3", { text: "启用工艺" }), el("div", { className: "v", text: String(水位.启用工艺) })]),
       el("div", { className: "card" }, [el("h3", { text: "齐套灯" }), el("div", { className: "v" }, [chip(水位.齐套灯)])]),
+      el("div", { className: "card" }, [
+        el("h3", { text: "出窑合格率" }),
+        el("div", { className: "v", text: 报表.合格率.合格率 == null ? "—" : String(报表.合格率.合格率) }),
+        el("p", { className: "hint", text: `出窑检 ${报表.合格率.出窑检} / 分母 ${报表.合格率.分母}` }),
+      ]),      el("div", { className: "card" }, [
+        el("h3", { text: "欠硬差额影" }),
+        el("div", { className: "v" }, [el("span", { className: "chip bad", text: String(报表.合格率.差额影 || 0) })]),
+        el("p", { className: "hint", text: "匣册独立轨，不计入合格分子" }),
+      ]),
     ]),
     el("p", { className: "hint", text: `${说明.产品} · ${说明.领域}/${说明.子方向} · ${说明.主链}` }),
     el("h2", { text: "窑位占用" }),
